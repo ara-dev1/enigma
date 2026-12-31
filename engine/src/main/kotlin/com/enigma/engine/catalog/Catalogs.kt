@@ -9,9 +9,9 @@ object RotorCatalog {
     val ROTOR_III = RotorSpec("III", "Rotor III", "BDFHJLCPRTXVZNYEIWGAKMUSQO", setOf('V'))
     val ROTOR_IV = RotorSpec("IV", "Rotor IV", "ESOVPZJAYQUIRHXLNFTGKDCMWB", setOf('J'))
     val ROTOR_V = RotorSpec("V", "Rotor V", "VZBRGITYUPSDNHLXAWMJQOFECK", setOf('Z'))
-    val ROTOR_VI = RotorSpec("VI", "Rotor VI", "JPGVOUMFYQBENHZRDKASXLICTW", setOf('A', 'N'))
-    val ROTOR_VII = RotorSpec("VII", "Rotor VII", "NZJHGRCXMYSWBOUFAIVLPEKQDT", setOf('A', 'N'))
-    val ROTOR_VIII = RotorSpec("VIII", "Rotor VIII", "FKQHTLXOCBJSPDZRAMEWNIUYGV", setOf('A', 'N'))
+    val ROTOR_VI = RotorSpec("VI", "Rotor VI", "JPGVOUMFYQBENHZRDKASXLICTW", setOf('Z', 'M'))
+    val ROTOR_VII = RotorSpec("VII", "Rotor VII", "NZJHGRCXMYSWBOUFAIVLPEKQDT", setOf('Z', 'M'))
+    val ROTOR_VIII = RotorSpec("VIII", "Rotor VIII", "FKQHTLXOCBJSPDZRAMEWNIUYGV", setOf('Z', 'M'))
 
     // M4 Thin rotors (Greek rotors) - thin rotors do not step during encryption
     val ROTOR_BETA = RotorSpec("BETA", "Beta (Thin)", "LEYJVCNIXWPBQMDRTAKZGFUHOS", emptySet(), isThin = true)
@@ -28,7 +28,7 @@ object RotorCatalog {
 }
 
 object ReflectorCatalog {
-    val REFLECTOR_A = ReflectorSpec("A", "Reflector A", "EJMZALYXVBWFCONRTPUSIKHGD")
+    val REFLECTOR_A = ReflectorSpec("A", "Reflector A", "EJMZALYXVBWFCRQUONTSPIKHGD")
     val REFLECTOR_B = ReflectorSpec("B", "Reflector B", "YRUHQSLDPXNGOKMIEBFZCWVJAT")
     val REFLECTOR_C = ReflectorSpec("C", "Reflector C", "FVPJIAOYEDRZXWGCTKUQSBNMHL")
 

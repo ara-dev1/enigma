@@ -156,4 +156,22 @@ class EnigmaEngineTest {
 
         assertEquals(plaintext, decrypted)
     }
+
+    @Test
+    fun testCatalogWiringsAndReflectorSymmetry() {
+        for (rotor in RotorCatalog.allRotors) {
+            assertEquals("Rotor ${rotor.id} wiring length", 26, rotor.wiring.length)
+            assertEquals("Rotor ${rotor.id} unique letters", 26, rotor.wiring.toSet().size)
+        }
+        for (reflector in ReflectorCatalog.allReflectors) {
+            assertEquals("Reflector ${reflector.id} wiring length", 26, reflector.wiring.length)
+            assertEquals("Reflector ${reflector.id} unique letters", 26, reflector.wiring.toSet().size)
+            val r = Reflector(reflector)
+            for (i in 0 until 26) {
+                val out = r.reflect(i)
+                assertNotEquals("Reflector ${reflector.id} self-reflection at $i", i, out)
+                assertEquals("Reflector ${reflector.id} involution at $i", i, r.reflect(out))
+            }
+        }
+    }
 }

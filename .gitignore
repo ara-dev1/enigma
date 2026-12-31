@@ -1,9 +1,20 @@
+# Gradle & build outputs
 *.iml
-.gradle
-.gradle/*
+.gradle/
 **/build/
-.externalNativeBuild
-.cxx
+.externalNativeBuild/
+.cxx/
+
+# Local config, secrets & keystores
 local.properties
-.idea
+.env
+*.keystore
+*.jks
+debug.keystore*
+
+# IDE & OS
+.idea/
+.navigation/
+captures/
 .DS_Store
+Thumbs.db
