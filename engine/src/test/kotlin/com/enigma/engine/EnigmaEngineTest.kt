@@ -174,4 +174,125 @@ class EnigmaEngineTest {
             }
         }
     }
+
+    @Test
+    fun testKeyCodecRoundTripM3AndM4() {
+        val presetM3 = PresetCatalog.WEHRMACHT_I
+        val m3Code = com.enigma.engine.codec.KeyCodec.encode(
+            com.enigma.engine.codec.EnigmaKeyConfig(
+                model = presetM3.model,
+                reflectorSpec = presetM3.reflectorSpec,
+                greekRotorSpec = presetM3.greekRotorSpec,
+                greekPosition = presetM3.greekRotorPosition,
+                greekRing = presetM3.greekRotorRing,
+                rotorSpecs = presetM3.rotorSpecs,
+                positions = presetM3.positions,
+                ringSettings = presetM3.ringSettings,
+                plugboardPairs = presetM3.plugboardPairs
+            )
+        )
+        val decodedM3 = com.enigma.engine.codec.KeyCodec.decode(m3Code).getOrThrow()
+        assertEquals(presetM3.model, decodedM3.model)
+        assertEquals(presetM3.reflectorSpec.id, decodedM3.reflectorSpec.id)
+        assertEquals(presetM3.positions, decodedM3.positions)
+        assertEquals(presetM3.plugboardPairs.size, decodedM3.plugboardPairs.size)
+
+        val presetM4 = PresetCatalog.KRIEGSMARINE_M4
+        val m4Code = com.enigma.engine.codec.KeyCodec.encode(
+            com.enigma.engine.codec.EnigmaKeyConfig(
+                model = presetM4.model,
+                reflectorSpec = presetM4.reflectorSpec,
+                greekRotorSpec = presetM4.greekRotorSpec,
+                greekPosition = presetM4.greekRotorPosition,
+                greekRing = presetM4.greekRotorRing,
+                rotorSpecs = presetM4.rotorSpecs,
+                positions = presetM4.positions,
+                ringSettings = presetM4.ringSettings,
+                plugboardPairs = presetM4.plugboardPairs
+            )
+        )
+        val decodedM4 = com.enigma.engine.codec.KeyCodec.decode(m4Code).getOrThrow()
+        assertEquals(EnigmaModel.M4, decodedM4.model)
+        assertEquals("BETA", decodedM4.greekRotorSpec?.id)
+        assertEquals('V', decodedM4.greekPosition)
+    }
+
+    @Test
+    fun testPersianFullTextEnigmaRoundTrip() {
+        val persianMessage = "سلام! امشب ساعت ۲۱ قرار داریم 🔐"
+        val encodedLetters = com.enigma.engine.codec.EnigmaTextCodec.encodeToLetters(persianMessage)
+
+        val sender = EnigmaMachine.fromPreset(PresetCatalog.KRIEGSMARINE_M4)
+        val ciphertext = sender.processText(encodedLetters).chunked(5).joinToString(" ")
+
+        val receiver = EnigmaMachine.fromPreset(PresetCatalog.KRIEGSMARINE_M4)
+        val decryptedLetters = receiver.processText(ciphertext.filter { !it.isWhitespace() })
+        val decodedPersian = com.enigma.engine.codec.EnigmaTextCodec.decodeFromLetters(decryptedLetters).getOrThrow()
+
+        assertEquals(persianMessage, decodedPersian)
+    }
+
+    @Test
+    fun testAutoMessageKeyWithPersianAndM4() {
+        val preset = PresetCatalog.KRIEGSMARINE_M4
+        val baseConfig = com.enigma.engine.codec.EnigmaKeyConfig(
+            model = preset.model,
+            reflectorSpec = preset.reflectorSpec,
+            greekRotorSpec = preset.greekRotorSpec,
+            greekPosition = preset.greekRotorPosition,
+            greekRing = preset.greekRotorRing,
+            rotorSpecs = preset.rotorSpecs,
+            positions = preset.positions,
+            ringSettings = preset.ringSettings,
+            plugboardPairs = preset.plugboardPairs
+        )
+
+        val message = "گزارش محرمانه ۲۱۰۰"
+        val encodedLetters = com.enigma.engine.codec.EnigmaTextCodec.encodeToLetters(message)
+        val enc = com.enigma.engine.codec.AutoMessageKeyCodec.encrypt(baseConfig, encodedLetters)
+
+        val dec = com.enigma.engine.codec.AutoMessageKeyCodec.decrypt(baseConfig, enc.fullCipherLetters).getOrThrow()
+        assertEquals(enc.messagePositions, dec.recoveredPositions)
+        assertEquals(enc.messageGreekPosition, dec.recoveredGreekPosition)
+
+        val restored = com.enigma.engine.codec.EnigmaTextCodec.decodeFromLetters(dec.plainLetters).getOrThrow()
+        assertEquals(message, restored)
+    }
+
+    @Test
+    fun testStealthCipherAes256Gcm() {
+        val preset = PresetCatalog.WEHRMACHT_I
+        val keyConfig = com.enigma.engine.codec.EnigmaKeyConfig(
+            model = preset.model,
+            reflectorSpec = preset.reflectorSpec,
+            greekRotorSpec = preset.greekRotorSpec,
+            greekPosition = preset.greekRotorPosition,
+            greekRing = preset.greekRotorRing,
+            rotorSpecs = preset.rotorSpecs,
+            positions = preset.positions,
+            ringSettings = preset.ringSettings,
+            plugboardPairs = preset.plugboardPairs
+        )
+
+        val message = "سلام! این پیام با امنیت واقعی رمز شده است 🔐"
+        val pass = "mySecretPass2026"
+
+        val enc1 = com.enigma.engine.codec.StealthCipher.encrypt(message, keyConfig, pass).getOrThrow()
+        val enc2 = com.enigma.engine.codec.StealthCipher.encrypt(message, keyConfig, pass).getOrThrow()
+        assertTrue(enc1.startsWith("ENX1:"))
+        // Non-deterministic: same plaintext must produce different ciphertext each time
+        assertNotEquals(enc1, enc2)
+
+        val dec1 = com.enigma.engine.codec.StealthCipher.decrypt(enc1, keyConfig, pass).getOrThrow()
+        val dec2 = com.enigma.engine.codec.StealthCipher.decrypt(enc2, keyConfig, pass).getOrThrow()
+        assertEquals(message, dec1)
+        assertEquals(message, dec2)
+
+        // Wrong passphrase must fail cleanly
+        assertTrue(com.enigma.engine.codec.StealthCipher.decrypt(enc1, keyConfig, "wrongPass").isFailure)
+
+        // Different Enigma key must fail cleanly
+        val otherConfig = keyConfig.copy(positions = listOf('B', 'A', 'A'))
+        assertTrue(com.enigma.engine.codec.StealthCipher.decrypt(enc1, otherConfig, pass).isFailure)
+    }
 }

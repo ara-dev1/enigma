@@ -11,7 +11,9 @@ import com.enigma.android.viewmodel.EnigmaViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: EnigmaViewModel by viewModels()
+    private val viewModel: EnigmaViewModel by viewModels {
+        EnigmaViewModel.provideFactory(applicationContext)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

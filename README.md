@@ -17,13 +17,15 @@ The project is divided into two Gradle modules:
   * Catalogs for standard rotors (`I`–`VIII`), M4 Greek rotors (`Beta`, `Gamma`), standard reflectors (`A`, `B`, `C`), and thin reflectors (`B Thin`, `C Thin`)
   * Steckerbrett (Plugboard) pair mapping and validation
   * Step-by-step electrical signal path tracing
+  * **Stealth AES-256 Mode (`StealthCipher`)**: Authenticated modern cryptography combining the Enigma configuration + personal passphrase via PBKDF2-HMAC-SHA256 (100k rounds) + AES-256-GCM (`ENX1:...`)
   * Historical presets (`Wehrmacht I`, `Kriegsmarine M3`, `Kriegsmarine M4`, `Operation Barbarossa`, `U-505`)
-  * JUnit unit tests verifying rotor offsets, double-stepping, symmetry, and catalog integrity
+  * JUnit unit tests verifying rotor offsets, double-stepping, symmetry, catalog integrity, and Stealth AES-256
 
 * **`:app`** — Android application built with **Jetpack Compose** and **Material 3**:
-  * **Machine**: Live Rotor Window with quick reset, illuminated Lampboard, responsive QWERTZ Enigma Keyboard, 5-letter grouped Output Tape, and Electrical Signal Path Trace
-  * **Decrypt**: Full-message batch decryption & translation with independent Start Key (`Grundstellung`) dials, Output Tape loader, space handling toggle, and final rotor position readout
-  * **Settings**: Reflector selector, Rotor & Ring Setting (`Ringstellung`) dials, and Steckerbrett (Plugboard) manager
+  * **Machine**: Live Rotor Window with quick reset, illuminated Lampboard, responsive QWERTZ Enigma Keyboard with haptic feedback, Quick Phone Keyboard typing, 5-letter grouped Output Tape with Share/Copy, and Electrical Signal Path Trace
+  * **Message**: Full-message batch encryption & decryption supporting **Stealth AES-256 (`ENX1:`)**, **Persian / Full-Text (UTF-8)**, and **Classic A–Z**, optional **Auto Random Start Key**, quick Key Code import/share, and direct Share
+  * **Companion Keyboard (`EnigmaInputMethodService`)**: System keyboard for Telegram, WhatsApp, and SMS with Contact Keybook quick-switching, in-place chat encryption (`Encrypt Chat`), clipboard encryption (`Encrypt Clip`), and private auto-wiping decryption preview (`Decrypt Clip`)
+  * **Settings**: Shareable Key Code (`ENIGMA1:...`) export/import, Android Keystore-protected **Contact Keybook**, Companion Keyboard setup, Reflector selector, Rotor & Ring Setting (`Ringstellung`) dials, and Steckerbrett (Plugboard) manager
   * **Guide**: Complete in-app tutorial covering all sections in both **Persian (فارسی)** and **English**
 
 ---
@@ -34,9 +36,9 @@ The project is divided into two Gradle modules:
 * Java JDK 17+
 * Android SDK 34 (Android 8.0 / API 26 minimum)
 
-### Run Engine Tests
+### Run Engine & App Tests
 ```bash
-./gradlew :engine:test
+./gradlew :engine:test :app:testDebugUnitTest
 ```
 
 ### Build Debug APK
@@ -61,6 +63,8 @@ The release output is generated at `app/build/outputs/apk/release/app-release-un
 │       ├── AndroidManifest.xml
 │       ├── kotlin/com/enigma/android/
 │       │   ├── MainActivity.kt
+│       │   ├── data/KeybookStorage.kt
+│       │   ├── ime/EnigmaInputMethodService.kt
 │       │   ├── ui/
 │       │   │   ├── MainScreen.kt
 │       │   │   ├── components/
@@ -77,11 +81,15 @@ The release output is generated at `app/build/outputs/apk/release/app-release-un
 │       ├── main/kotlin/com/enigma/engine/
 │       │   ├── EnigmaMachine.kt
 │       │   ├── catalog/Catalogs.kt
+│       │   ├── codec/EnigmaCodecs.kt
+│       │   ├── codec/StealthCipher.kt
 │       │   ├── model/EnigmaModels.kt
 │       │   └── preset/Presets.kt
 │       └── test/kotlin/com/enigma/engine/
 │           └── EnigmaEngineTest.kt
 ├── gradle/
+├── releases/
+│   └── Enigma-v3.0-release-unsigned.apk
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── gradle.properties
